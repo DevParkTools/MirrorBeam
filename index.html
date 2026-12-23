@@ -42,7 +42,7 @@ body.land #pad{width:108px;height:108px}
 body.land #knob{left:30px;top:30px}
 body.land .grp{flex-direction:column;align-items:flex-start}
 body.land .grp.r{align-items:flex-end}
-.screen{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px)}
+.screen{position:fixed;inset:0;overflow:hidden;touch-action:manipulation;display:flex;padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px)}
 .box{margin:auto;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .panel{background:rgba(8,11,28,.9);border:1px solid rgba(150,180,255,.25);border-radius:24px;padding:18px;box-shadow:0 0 60px rgba(90,70,255,.3)}
 #title{background:radial-gradient(ellipse at 50% 100%,rgba(4,5,12,.85),rgba(4,5,12,0) 60%)}
@@ -94,6 +94,27 @@ body.land #rtime{top:calc(env(safe-area-inset-top) + 4px)}
 #result{align-items:flex-end}
 #result .box{margin:auto auto 0}
 body.land #result .box{margin:auto 0 auto auto;max-width:280px}
+.box{flex:none}
+body.land .box{max-width:720px}
+body.land .panel{padding:12px;gap:8px}
+body.land .list{grid-template-columns:repeat(4,1fr)}
+body.land .grid{grid-template-columns:repeat(10,1fr)}
+body.land .ach{grid-template-columns:repeat(9,1fr)}
+body.land .ach div b{font-size:18px}
+body.land #gemList{grid-template-columns:repeat(10,1fr)}
+body.land #gemList .gem{width:22px;height:22px;margin:3px auto}
+body.land #gemList div{font-size:10px;padding:3px 1px}
+body.land #gems .box{max-width:760px}
+body.land #title .box{display:grid;grid-template-columns:1fr 1fr;max-width:520px;justify-items:center}
+body.land #title .box>*{grid-column:1/-1}
+body.land #title #bRush,body.land #title #bChal,body.land #title #bPlay{grid-column:auto}
+body.land #title .box:has(#bChal.hide):has(#bRush.hide) #bPlay{grid-column:1/-1}
+body.land #settings .box{display:grid;grid-template-columns:repeat(3,1fr);align-items:center}
+body.land #settings .box>*{grid-column:1/-1}
+body.land #settings .box>.tg{grid-column:auto;font-size:15px}
+body.land #share .box{display:grid;grid-template-columns:auto 260px;justify-content:center;align-content:center;column-gap:16px}
+body.land #share .box>*{grid-column:2}
+body.land #share #card,body.land #share #cardImg{grid-column:1;grid-row:1/6;max-height:74vh}
 #stamp{position:fixed;left:0;right:0;top:33%;text-align:center;font-size:clamp(34px,11vmin,84px);font-weight:900;font-style:italic;pointer-events:none;text-shadow:0 0 18px currentColor,0 4px 0 #14063a,0 0 6px #000;animation:stamp 1.1s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes stamp{0%{transform:scale(3) rotate(-12deg);opacity:0}18%{transform:scale(1) rotate(-5deg);opacity:1}75%{transform:scale(1.05) rotate(-5deg);opacity:1}100%{transform:scale(1.2) translateY(-30px) rotate(-5deg);opacity:0}}
 .fly{position:fixed;left:0;top:0;font-size:24px;pointer-events:none;z-index:9}
@@ -962,7 +983,19 @@ if(auto)autoWait=1.5;else clearT=mode==='camp'?1.25:1;
 
 const SCREENS=['title','slots','levels','settings','result','share','hub','chapters','achs','intro','chest','gift','shop','gems','missions'];
 const BLOCK=['settings','levels','intro','hub','chest','gift','shop','gems','missions','share'];
-function show(id){for(const s of SCREENS)$(s).classList.toggle('hide',s!==id);}
+function show(id){for(const s of SCREENS)$(s).classList.toggle('hide',s!==id);fitSoon();}
+let fitId=0;
+function fitSoon(){if(!fitId)fitId=requestAnimationFrame(fitScreens);}
+function fitScreens(){
+fitId=0;
+for(const id of SCREENS){
+const sc=$(id);if(sc.classList.contains('hide'))continue;
+const box=sc.firstElementChild;box.style.zoom='';
+const cs=getComputedStyle(sc),avail=sc.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-(id==='title'?innerHeight*.02:0);
+let z=1;
+for(let i=0;i<4;i++){const h=box.getBoundingClientRect().height;if(h<=avail+.5)break;z*=avail/h*.995;box.style.zoom=z;}
+}
+}
 function hudVisible(){$('hud').classList.toggle('hide',!(state==='play'||state==='fail')||!!shootMode||reel);}
 function setState(s){state=s;hudVisible();}
 const RUSH=[[39,1],[99,2],[199,3]],rush={i:0,t:0,b:0,shown:-1,goal:0};
@@ -1691,6 +1724,13 @@ press('bChest',()=>openChestUI('result'));press('mChest',()=>openChestUI('hub'))
 press('chestBox',openChest);press('chestNext',closeChest);press('giftOk',openHub);press('shopBack',openHub);press('gemBack',openHub);press('misBack',openHub);
 
 addEventListener('resize',layout);
+addEventListener('resize',fitSoon);
+addEventListener('orientationchange',()=>setTimeout(fitSoon,300));
+if(window.visualViewport)visualViewport.addEventListener('resize',fitSoon);
+const fitWatch=new MutationObserver(fitSoon);
+for(const id of SCREENS)fitWatch.observe($(id),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+$('cardImg').addEventListener('load',fitSoon);
+fitSoon();
 addEventListener('orientationchange',()=>setTimeout(layout,250));
 if(window.visualViewport)visualViewport.addEventListener('resize',layout);
 document.addEventListener('visibilitychange',()=>{if(ac){if(document.hidden)ac.suspend();else ac.resume();}last=performance.now();});
@@ -1698,20 +1738,6 @@ toTitle();
 capT=3;$('cap').classList.remove('hide');
 requestAnimationFrame(frame);
 window.__mb={startRush,rush,startRun,play,openHub,get run(){return run},get L(){return L},get mode(){return mode},get s(){return{state,li,bits,movesLeft,sel,solved,auto,shootMode,quality,feverT,streak}},LEVELS,tap,loadLevel,tracer,MIRRORS,camera,view,corners,step(n){for(let i=0;i<n;i++)update(1/60,1/60);renderFrame();}};
-</script>
-<style>#dpHook{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vmin;padding:6vmin;box-sizing:border-box;text-align:center;word-break:keep-all;color:#fff;background:radial-gradient(ellipse at center,rgba(8,6,24,.45),rgba(8,6,24,.82));font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;cursor:pointer;transition:opacity .25s;touch-action:none;user-select:none;-webkit-user-select:none}#dpHook.off{opacity:0}#dpHook b{font-size:min(11vw,13vh);font-weight:900;line-height:1.1;text-shadow:0 .08em 0 #000;animation:dpPop .45s cubic-bezier(.2,1.7,.4,1) both}#dpHook strong{font-size:min(6vw,7vh);font-weight:900;line-height:1.3;color:#1a1030;background:#ffe14d;border-radius:.4em;padding:.25em .6em;transform:rotate(-2deg);animation:dpShake 1.1s ease-in-out .45s infinite}#dpHook small{font-size:max(12px,min(3.4vw,3.4vh));opacity:.75}@keyframes dpPop{from{transform:scale(1.5)}to{transform:scale(1)}}@keyframes dpShake{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(2deg) scale(1.05)}}</style>
-<div id="dpHook"><strong>마지막 거울, 어디로 돌릴래?</strong><b>거울 레이저</b><small>탭하면 바로 시작</small></div>
-<script>
-(()=>{
-const el=document.getElementById('dpHook');
-if(/[?&]nohook/.test(location.search)){el.remove();return;}
-let done=false;
-const close=()=>{if(done)return;done=true;el.classList.add('off');setTimeout(()=>{el.remove();removeEventListener('keydown',key,true);},260);};
-const key=e=>{e.stopImmediatePropagation();e.preventDefault();close();};
-addEventListener('keydown',key,true);
-['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click'].forEach(v=>el.addEventListener(v,e=>{e.stopPropagation();if(v==='click'||v==='touchend'){e.preventDefault();close();}},{passive:false}));
-setTimeout(close,2600);
-})();
 </script>
 </body>
 </html>
