@@ -80,7 +80,16 @@ body.land h1{font-size:min(11vmin,64px)}
 @keyframes tap{to{transform:translate(8px,10px) scale(.85)}}
 #stars{font-size:44px;letter-spacing:6px;color:#ffd84d;text-shadow:0 0 18px #ffb400}
 #rscore{font-size:34px;font-weight:900}
-#card{max-width:100%;max-height:52vh;border-radius:16px}
+#card,#cardImg{max-width:100%;max-height:46vh;border-radius:16px}
+#cardImg{-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+#saveTip{font-weight:800;font-size:14px;color:#ffd84d}
+#rtime{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 104px);text-align:center;pointer-events:none;text-shadow:0 0 14px #7b4bff,0 2px 0 #000}
+#rtime b{display:block;font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}
+#rtime small{font-size:13px;font-weight:800;color:#ffd84d;white-space:nowrap}
+body.land #card,body.land #cardImg{max-height:58vh}
+body.land #title h1~div:not(.row){display:none}
+body.land #title .box{gap:8px}
+body.land #rtime{top:calc(env(safe-area-inset-top) + 4px)}
 #result,#levels,#settings,#share,#slots{background:rgba(3,4,12,.45)}
 #result{align-items:flex-end}
 #result .box{margin:auto auto 0}
@@ -132,6 +141,7 @@ body.land #result .box{margin:auto 0 auto auto;max-width:280px}
 <div id="act"><button id="bHint" aria-label="힌트">💡</button><button id="bRe" aria-label="다시">↻</button><button id="bUndo" aria-label="되돌리기">↶</button><button id="bRot" class="pri" aria-label="돌리기">⟳</button></div>
 </div>
 <div id="hand" class="hide"><span>👆</span></div>
+<div id="rtime" class="hide"><b></b><small></small></div>
 <div id="cap" class="hide">마지막 문제 풀 수 있어?</div>
 <div id="fever" class="hide">FEVER</div>
 <div id="stamp" class="hide"></div>
@@ -139,7 +149,8 @@ body.land #result .box{margin:auto 0 auto auto;max-width:280px}
 <button id="bChal" class="pri big hide"></button>
 <h1>거울 레이저</h1><div class="sub">MIRROR BEAM</div>
 <div style="font-size:26px">👆🪞 ➜ 🔦 ➜ 💎 ➜ 🎆</div>
-<button id="bPlay" class="pri big">▶ 시작</button>
+<button id="bRush" class="pri big">⚡ 3문제 도전</button>
+<button id="bPlay" class="big">▶ 시작</button>
 <div class="row"><button id="bAuto">✨ 자동 플레이</button><button id="bReel">🎬 릴스</button><button id="bSet2">⚙️ 설정</button></div>
 </div></div>
 <div id="slots" class="screen hide"><div class="box panel"><div style="font-size:30px">💾</div><div id="slotList" style="width:100%;display:flex;flex-direction:column;gap:10px"></div><button id="bBack" class="big">←</button></div></div>
@@ -168,8 +179,8 @@ body.land #result .box{margin:auto 0 auto auto;max-width:280px}
 <button id="bSkip" class="big" style="font-size:16px">⏭️ 이 레벨 건너뛰기 ✨100</button>
 <button id="bCloseSet" class="pri big">✓</button>
 </div></div>
-<div id="result" class="screen hide"><div class="box panel"><div id="stars"></div><div id="rscore"></div><div id="rreward"></div><button id="bChest" class="pri hide"></button><button id="bNext" class="pri big">▶</button><div class="row"><button id="bAgain">↻</button><button id="bShare">📤 점수 공유</button></div><div style="font-size:14px;opacity:.85">👥 이 문제 풀 것 같은 친구를 태그해 보세요</div></div></div>
-<div id="share" class="screen hide"><div class="box panel"><canvas id="card" width="1080" height="1350"></canvas><div class="row"><button id="bSend" class="pri">📤 공유</button><button id="bSave">💾 저장</button><button id="bCloseShare">✕</button></div></div></div>
+<div id="result" class="screen hide"><div class="box panel"><div id="stars"></div><div id="rscore"></div><div id="rreward"></div><button id="bChest" class="pri hide"></button><button id="bNext" class="pri big">▶</button><div class="row"><button id="bAgain">↻</button><button id="bShare">📤 점수 공유</button></div><button id="bMore" class="big hide">🗺️ 200레벨 이어하기</button><div style="font-size:14px;opacity:.85">👥 이 문제 풀 것 같은 친구를 태그해 보세요</div></div></div>
+<div id="share" class="screen hide"><div class="box panel"><canvas id="card" width="1080" height="1350"></canvas><img id="cardImg" class="hide" alt="점수 카드"><div id="saveTip" class="hide">👆 이미지를 길게 눌러 저장</div><div class="row"><button id="bStory">📱 스토리용</button><button id="bLink">🔗 링크 복사</button></div><div class="row"><button id="bSend" class="pri">📤 공유</button><button id="bSave">💾 저장</button><button id="bCloseShare">✕</button></div></div></div>
 <script type="module">
 import * as THREE from './three.module.min.js';
 THREE.ColorManagement.enabled=false;
@@ -772,7 +783,7 @@ for(let i=0;i<L.m.length;i++)if(((bits^L.s)>>i)&1)return i;
 return -1;
 }
 function updateHud(){
-$('lv').textContent=mode==='endless'?'♾️ '+(run.n+1)+'  '+'❤️'.repeat(Math.max(0,run.hearts)):mode==='time'?'⏱️ '+Math.ceil(run.time)+'  💎 '+run.n:mode==='daily'?'📅 '+(Math.min(run.j,2)+1)+'/3':'🔆 '+(li+1)+'/200';$('mv').textContent=movesLeft;$('sc').textContent=score;
+$('moves').classList.toggle('hide',mode==='rush');$('lv').textContent=mode==='rush'?'⚡ '+(rush.i+1)+'/3':mode==='endless'?'♾️ '+(run.n+1)+'  '+'❤️'.repeat(Math.max(0,run.hearts)):mode==='time'?'⏱️ '+Math.ceil(run.time)+'  💎 '+run.n:mode==='daily'?'📅 '+(Math.min(run.j,2)+1)+'/3':'🔆 '+(li+1)+'/200';$('mv').textContent=movesLeft;$('sc').textContent=score;
 $('moves').classList.toggle('low',movesLeft<=1);
 metaHud();
 }
@@ -882,7 +893,7 @@ if(d.st.last!==t){d.st.days=d.st.last===yk?d.st.days+1:1;d.st.last=t;d.st.best=r
 icon='📅';text='3문제 · '+run.taps+'터치';
 mission('daily',1);
 }
-$('rreward').textContent='';
+$('rreward').textContent='';resultMode(false);
 persist();checkAch();metaHud();
 $('stars').textContent=icon;$('rscore').textContent=text;$('bNext').textContent='↻ 다시 도전';
 setState('clear');show('result');fit();
@@ -943,7 +954,7 @@ burst(t.x,t.z,c,Math.floor(55*big),2.6*big);wave(t.x,t.z,c,2.6*big);
 const p=PILS[i];p.t=0;p.m.position.set(t.x,0,t.z);p.u.uC.value.copy(c);p.m.visible=true;
 }
 wave(0,0,COL[7],7);
-if(mode==='camp'){resultStars(stars);
+if(mode==='camp'){resultMode(false);resultStars(stars);
 $('rscore').textContent=pts.toLocaleString();
 $('bNext').textContent=li<199?'▶':'🏆 처음부터';}
 if(auto)autoWait=1.5;else clearT=mode==='camp'?1.25:1;
@@ -954,8 +965,47 @@ const BLOCK=['settings','levels','intro','hub','chest','gift','shop','gems','mis
 function show(id){for(const s of SCREENS)$(s).classList.toggle('hide',s!==id);}
 function hudVisible(){$('hud').classList.toggle('hide',!(state==='play'||state==='fail')||!!shootMode||reel);}
 function setState(s){state=s;hudVisible();}
+const RUSH=[[39,1],[99,2],[199,3]],rush={i:0,t:0,b:0,shown:-1,goal:0};
+const rtimeEl=$('rtime'),rtimeB=rtimeEl.firstChild,rtimeS=rtimeEl.lastChild;
+const sec=n=>(n/10).toFixed(1)+'초';
+function rushTick(dt){
+if(mode!=='rush'){if(rush.shown>=0){rush.shown=-1;rtimeEl.classList.add('hide');}return;}
+const live=state==='play'&&!shootMode&&$('settings').classList.contains('hide');
+if(live&&!solved)rush.t+=dt;
+rtimeEl.classList.toggle('hide',!live);
+const n=Math.floor(rush.t*10);
+if(n!==rush.shown){rush.shown=n;rtimeB.textContent=sec(n);}
+}
+function rushLoad(i){
+rush.i=i;
+const idx=RUSH[i][0],lv=LEVELS[idx];
+let b=lv.s,done=0,n=0;
+for(let k=0;k<lv.m.length&&n<RUSH[i][1];k++){
+const mk=lv.gm[k];if(done&mk)continue;
+if(!tracer.trace(lv,b^mk)){b^=mk;done|=mk;n++;}
+}
+rush.b=b;setState('play');show(null);loadLevel(idx,b);movesLeft=99;handOn=i===0;placeHand();updateHud();layout();
+rtimeS.textContent=(i+1)+' / 3'+(rush.goal?' · 목표 '+sec(rush.goal):'');
+if(i===2)stamp('👑 마지막 문제','#ffd84d');
+}
+function startRush(){
+mode='rush';slot=-1;auto=false;reel=false;shootMode=0;streak=0;feverT=0;score=0;rush.t=0;rush.shown=-1;run.over=false;
+clearFx();capT=0;$('cap').classList.add('hide');$('fever').classList.add('hide');rushLoad(0);
+}
+function resultMode(r){
+$('bAgain').classList.toggle('hide',r);$('bMore').classList.toggle('hide',!r);$('bShare').textContent=r?'⚔️ 친구에게 도전':'📤 점수 공유';
+}
+function rushEnd(){
+const n=Math.max(10,Math.floor(rush.t*10));
+rush.t=n/10;
+$('stars').textContent=sec(n);
+$('rscore').textContent=n<=100?'⚡ 번개 손':n<=180?'🔥 눈 빠른 편':n<=300?'💡 차근차근':'🐢 끝까지 해냄';
+$('rreward').textContent=!rush.goal?'마지막 문제까지 성공!':n<rush.goal?'🏆 친구 기록을 '+sec(rush.goal-n)+' 앞섰어요':n===rush.goal?'🤝 친구와 똑같은 기록!':'👀 '+sec(n-rush.goal)+'만 더 줄이면 돼요';
+resultMode(true);$('bChest').classList.add('hide');$('bNext').textContent='↻ 다시 도전';
+setState('clear');show('result');fit();
+}
 function toTitle(){
-auto=false;reel=false;shootMode=0;streak=0;feverT=0;mode='camp';run.over=false;setState('title');show('title');
+$('rtime').classList.add('hide');auto=false;reel=false;shootMode=0;streak=0;feverT=0;mode='camp';run.over=false;setState('title');show('title');
 $('cap').classList.add('hide');loadLevel(199,LEVELS[199].s);layout();demoT=.4;
 }
 function openSlots(){
@@ -1018,7 +1068,7 @@ clearFx();capT=0;$('cap').classList.add('hide');mode='camp';run.over=false;auto=
 const d=data(),c=(i/20)|0;
 if(d&&i%20===0&&!d.stars[i]){$('inIcon').textContent=CH[c][0];$('inName').textContent=CH[c][1];$('inPic').textContent=CH[c][2];$('inText').textContent=CH[c][3];show('intro');}
 }
-function openLevels(){if(!data())return;if(mode==='camp')openGrid((li/20)|0);else openHub();}
+function openLevels(){if(mode==='rush'){toTitle();return;}if(!data())return;if(mode==='camp')openGrid((li/20)|0);else openHub();}
 function closeLevels(){if(state==='title')openChapters();else show(state==='clear'?'result':null);}
 let prevScreen=null;
 function openSettings(){
@@ -1072,13 +1122,15 @@ function restart(){
 if(state!=='play'&&state!=='clear')return;
 if(run.over){startRun(mode);return;}
 if(solved&&mode!=='camp')return;
-if(!solved)streak=0;failT=0;$('veil').style.opacity=0;setState('play');show(null);loadData(L);
+if(!solved)streak=0;failT=0;$('veil').style.opacity=0;setState('play');show(null);
+if(mode==='rush'){loadData(L,rush.b);movesLeft=99;updateHud();}else loadData(L);
 }
 function hint(){
 const w=wrongMirror();if(w<0||solved||auto)return;
 hintUsed=true;sel=w;hintRing.position.set(MIRRORS[w].g.position.x,.16,MIRRORS[w].g.position.z);hintRing.visible=true;tone(1200,.2,'sine',.1,1600);
 }
 function next(){
+if(mode==='rush'){startRush();return;}
 if(mode!=='camp'){startRun(mode);return;}
 if(li>=199){const d=data();if(d){d.cur=0;persist();}play(0);}else play(li+1);
 }
@@ -1143,7 +1195,7 @@ press('mCont',()=>play(data().cur));press('mCamp',openChapters);press('mEnd',()=
 press('bChBack',openHub);press('bAchBack',openHub);press('bIntro',()=>show(null));press('bAuto',startAuto);press('bAuto2',startAuto);
 press('bReel',startReel);press('bReel2',startReel);press('bHome',openHub);press('bCloseLv',closeLevels);
 press('bCloseSet',()=>show(prevScreen));press('bShoot',()=>{if(state==='title'||state==='clear')startAuto();shootMode=0;cycleShoot();});
-press('bNext',next);press('bAgain',restart);press('bShare',openShare);press('bCloseShare',()=>show('result'));
+press('bNext',next);press('bAgain',restart);press('bShare',()=>{story=false;$('bLink').textContent='🔗 링크 복사';openShare();});press('bStory',()=>{story=!story;openShare();});press('bLink',copyLink);press('bRush',()=>{rush.goal=0;startRush();});press('bMore',()=>{toTitle();openSlots();});press('bCloseShare',()=>show('result'));
 
 addEventListener('keydown',e=>{
 audioInit();
@@ -1179,12 +1231,16 @@ else if(k==='KeyH')hint();
 else if(k==='KeyZ')undo();
 });
 
-const cardEl=$('card');
-let cardBlob=null;
+const cardEl=$('card'),cardImg=$('cardImg');
+const inApp=/Instagram|FBAN|FBAV|KAKAOTALK|Line\//i.test(navigator.userAgent);
+let cardBlob=null,story=false;
+const shareUrl=()=>location.origin+location.pathname+(mode==='camp'?'?l='+(li+1):mode==='rush'?'?t='+Math.round(rush.t*10):'');
 function openShare(){
 renderFrame();
+cardEl.height=story?1920:1350;
 const g=cardEl.getContext('2d');
-g.fillStyle='#04050c';g.fillRect(0,0,1080,1350);
+g.fillStyle='#04050c';g.fillRect(0,0,1080,cardEl.height);
+if(story)g.translate(0,285);
 const sw=canvas.width,sh=canvas.height;
 const side=Math.min(sw,sh);
 camera.updateMatrixWorld();
@@ -1194,13 +1250,22 @@ const ox=Math.max(0,Math.min(sw-side,px-side/2)),oy=Math.max(0,Math.min(sh-side,
 g.drawImage(canvas,ox,oy,side,side,90,150,900,900);
 g.textAlign='center';g.fillStyle='#fff';g.shadowColor='#8b5bff';g.shadowBlur=30;
 const F='Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+if(story){g.font='900 72px '+F;g.fillText('마지막 문제 풀 수 있어?',540,-90);g.fillText(mode==='rush'?'⚔️ 내 기록 깨 봐':'⚔️ 너도 도전해 봐',540,1500);}
 g.font='900 82px '+F;g.fillText('거울 레이저',540,112);
 g.font='900 92px '+F;g.fillStyle='#ffd84d';g.fillText($('stars').textContent,540,1138);
-g.fillStyle='#fff';g.font='800 56px '+F;g.fillText(mode==='camp'?'LEVEL '+(li+1)+'  ·  '+$('rscore').textContent+'점':(mode==='endless'?'무한 모드  ·  ':mode==='time'?'타임어택  ·  ':'오늘의 퍼즐  ·  ')+$('rscore').textContent,540,1222);
+g.fillStyle='#fff';g.font='800 56px '+F;g.fillText(mode==='rush'?'3문제 도전  ·  너는 몇 초?':mode==='camp'?'LEVEL '+(li+1)+'  ·  '+$('rscore').textContent+'점':(mode==='endless'?'무한 모드  ·  ':mode==='time'?'타임어택  ·  ':'오늘의 퍼즐  ·  ')+$('rscore').textContent,540,1222);
 g.font='700 40px '+F;g.fillStyle='#b9c6ff';g.fillText('이 문제 풀 것 같은 친구 태그해 봐 👉 @',540,1296);
 g.shadowBlur=0;
 cardBlob=null;cardEl.toBlob(b=>{cardBlob=b;},'image/png');
+if(inApp)cardImg.src=cardEl.toDataURL('image/png');
+cardEl.classList.toggle('hide',inApp);cardImg.classList.toggle('hide',!inApp);$('saveTip').classList.toggle('hide',!inApp);$('bSave').classList.toggle('hide',inApp);
+$('bStory').textContent=story?'🖼️ 피드용':'📱 스토리용';
 show('share');
+}
+async function copyLink(){
+const url=shareUrl();
+try{await navigator.clipboard.writeText(url);$('bLink').textContent='✅ 복사됨';}
+catch(e){prompt('링크를 복사해 주세요',url);}
 }
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
 async function shareFiles(files,text){
@@ -1211,7 +1276,7 @@ press('bSave',()=>{if(cardBlob)download(cardBlob,'mirrorbeam_score.png');});
 press('bSend',async()=>{
 if(!cardBlob)return;
 const f=new File([cardBlob],'mirrorbeam_score.png',{type:'image/png'});
-if(!await shareFiles([f],'거울 레이저, 이거 풀 수 있어? 친구를 태그해 보세요 '+location.origin+location.pathname+(mode==='camp'?'?l='+(li+1):'')))download(cardBlob,f.name);
+if(!await shareFiles([f],(mode==='rush'?'거울 레이저 3문제 '+sec(Math.round(rush.t*10))+'! 너는 몇 초? ':'거울 레이저, 이거 풀 수 있어? ')+shareUrl()))download(cardBlob,f.name);
 });
 const SHOTS=[[199,1,0,9],[79,1,.22,55],[99,1,-.18,30],[159,1,-.25,14],[59,1,.16,70],[139,0,0,40],[39,1,-.1,24],[179,1,.3,45]];
 let shooting=false;
@@ -1318,13 +1383,14 @@ $('veil').style.opacity=0;
 if(mode==='endless'&&--run.hearts<=0)endRun();else{if(mode==='time')run.time=Math.max(.5,run.time-3);loadData(L);}
 }}
 if(clearT>0){clearT-=real;if(clearT<=0&&solved&&!auto&&state==='play'){
-if(mode==='camp'){setState('clear');show('result');fit();}else if(mode==='daily'&&run.j>=3)endRun();else loadRun();
+if(mode==='camp'){setState('clear');show('result');fit();}else if(mode==='rush'){if(rush.i<2)rushLoad(rush.i+1);else rushEnd();}else if(mode==='daily'&&run.j>=3)endRun();else loadRun();
 }}
 if(toastT>0){toastT-=real;if(toastT<=0)$('toast').classList.add('hide');}
 if(capT>0){capT-=real;if(capT<=0)$('cap').classList.add('hide');}
 if(holding){holdT+=real;if(holdT>.8&&(shootMode||state==='title')&&pendingTap<0){holding=false;cycleShoot();}}
 if(joyId!==null&&(joyX||joyY)){joyRep-=real;if(joyRep<=0){joyRep=.22;moveSel(joyX,joyY);}}
 music();
+rushTick(Math.min(raw,250)/1000);
 update(real,real);
 renderFrame();
 if(!document.hidden&&raw<250){
@@ -1611,8 +1677,10 @@ function skip(){
 const d=ud();if(!d||mode!=='camp'||d.sh<100||solved||state!=='play')return;
 d.sh-=100;d.stars[li]=Math.max(d.stars[li]||0,1);d.cur=Math.min(199,li+1);persist();next();
 }
-const qs=new URLSearchParams(location.search),chal=Math.floor(+qs.get('l'))-1;
-function playChallenge(){slot=-1;play(chal);}
+const qs=new URLSearchParams(location.search),chal=Math.floor(+qs.get('l'))-1,goal=Math.floor(+qs.get('t'));
+function playChallenge(){if(goal>=10&&goal<=9999){rush.goal=goal;startRush();return;}slot=-1;play(chal);}
+if(goal>=10&&goal<=9999){$('bChal').textContent='⚔️ 친구 기록 '+sec(goal)+' 깨기';$('bChal').classList.remove('hide');$('bRush').classList.add('hide');}
+else
 if(chal>=0&&chal<200){$('bChal').textContent='⚔️ 도전장 받기 · 레벨 '+(chal+1);$('bChal').classList.remove('hide');}
 function resultStars(n){
 const e=$('stars');e.textContent='';
@@ -1629,7 +1697,7 @@ document.addEventListener('visibilitychange',()=>{if(ac){if(document.hidden)ac.s
 toTitle();
 capT=3;$('cap').classList.remove('hide');
 requestAnimationFrame(frame);
-window.__mb={startRun,play,openHub,get run(){return run},get L(){return L},get mode(){return mode},get s(){return{state,li,bits,movesLeft,sel,solved,auto,shootMode,quality,feverT,streak}},LEVELS,tap,loadLevel,tracer,MIRRORS,camera,view,corners,step(n){for(let i=0;i<n;i++)update(1/60,1/60);renderFrame();}};
+window.__mb={startRush,rush,startRun,play,openHub,get run(){return run},get L(){return L},get mode(){return mode},get s(){return{state,li,bits,movesLeft,sel,solved,auto,shootMode,quality,feverT,streak}},LEVELS,tap,loadLevel,tracer,MIRRORS,camera,view,corners,step(n){for(let i=0;i<n;i++)update(1/60,1/60);renderFrame();}};
 </script>
 </body>
 </html>
