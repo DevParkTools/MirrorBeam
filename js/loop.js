@@ -7,7 +7,7 @@ else if(slowT>0){slowT-=real;k=.32;}
 const g=dt*k;
 beamU.uT.value+=g;floorU.uT.value+=g;mirrorU.uT.value=time;dustU.uT.value+=g;
 pulse=Math.max(0,pulse-real*1.4);
-beamU.uP.value=pulse+(feverT>0?.25+.2*Math.sin(time*12):0);floorU.uP.value=beamU.uP.value*.6;
+beamU.uP.value=pulse+(feverT>0?.25+.08*Math.sin(time*4):0);floorU.uP.value=beamU.uP.value*.6;
 for(let i=0;i<L.m.length;i++){
 const m=MIRRORS[i];
 m.va+=((m.to-m.ang)*420-m.va*26)*g;m.ang+=m.va*g;m.head.rotation.y=m.ang;
@@ -42,11 +42,11 @@ if(feverShowT>0){feverShowT-=real;if(feverShowT<=0)$('fever').classList.add('hid
 compM.uniforms.hue.value=0;
 flash=Math.max(0,flash-real*2);compM.uniforms.fl.value=opt.flash?flash*flash*.15:0;
 shakeA=Math.max(0,shakeA-real*(shakeA*4+.15));
-compM.uniforms.ab.value=opt.shake?shakeA*.006:0;
+compM.uniforms.ab.value=0;
 zoomV+=(-zoom*60-zoomV*9)*real;zoom+=zoomV*real;
 const sway=state==='title'?Math.sin(time*.35)*.22:Math.sin(time*.25)*.012;
-placeCamera(dist*(1-zoom*.14),camYaw+(shooting?0:sway),pitch,0);
-if(shakeA>0&&opt.shake){const sk=shakeA*.35;camera.position.x+=rand(-sk,sk);camera.position.y+=rand(-sk,sk)*.5;camera.position.z+=rand(-sk,sk);}
+placeCamera(dist*(1-zoom*.06),camYaw+(shooting?0:sway),pitch,0);
+if(shakeA>0&&opt.shake){const sk=shakeA*.15;camera.position.x+=rand(-sk,sk);camera.position.y+=rand(-sk,sk)*.5;camera.position.z+=rand(-sk,sk);}
 }
 
 let last=performance.now();

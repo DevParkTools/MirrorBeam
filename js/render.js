@@ -37,7 +37,6 @@ function renderFrame(){
 let lit=null;for(let i=0;i<TARGETS.length;i++){const t=TARGETS[i];if(t.g.visible&&t.pop>.02&&(!lit||t.pop>lit.pop))lit=t;}
 gfx.flare=0;
 if(lit){gfx.sunColor.copy(COL[lit.need]).lerp(COL[7],.45);gfx.flare=lit.pop*.8*gfx.sun(lit.x,.4,lit.z);}
-gfx.blur=opt.flash?Math.min(.5,flash*.6):0;
 gfx.before(rtScene);
 renderer.setRenderTarget(rtScene);renderer.clear();renderer.render(scene,camera);gfx.after(rtScene);
 if(opt.bloom){

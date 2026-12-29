@@ -12,7 +12,7 @@ rows:[
 optFlag('screen','화면 흔들림',opt,'shake',persist),
 optFlag('screen','번쩍임',opt,'flash',()=>{persist();if(!opt.flash){flash=0;$('veil').style.opacity=0}}),
 optFlag('screen','빛 번짐',opt,'bloom',persist),
-optFlag('screen','특수 효과',GX,'on',GX.save,'그림자, 구름, 속도감 효과입니다. 화면이 끊기면 꺼 주세요'),
+optFlag('screen','특수 효과',GX,'on',GX.save,'그림자, 구름, 빛 효과입니다. 화면이 끊기면 꺼 주세요'),
 optFlag('screen','색 구분 모양',opt,'blind',()=>{persist();if(L)loadData(L,bits)},'색 대신 모양으로도 구분합니다'),
 ...CTRL.rows({}),
 optFlag('control','진동',opt,'vib',persist),
