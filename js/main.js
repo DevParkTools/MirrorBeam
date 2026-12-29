@@ -1,0 +1,15 @@
+'use strict';
+addEventListener('resize',layout);
+addEventListener('resize',fitSoon);
+addEventListener('orientationchange',()=>setTimeout(fitSoon,300));
+if(window.visualViewport)visualViewport.addEventListener('resize',fitSoon);
+const fitWatch=new MutationObserver(fitSoon);
+for(const id of SCREENS)fitWatch.observe($(id),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+$('cardImg').addEventListener('load',fitSoon);
+fitSoon();
+addEventListener('orientationchange',()=>setTimeout(layout,250));
+if(window.visualViewport)visualViewport.addEventListener('resize',layout);
+document.addEventListener('visibilitychange',()=>{if(ac){if(document.hidden)ac.suspend();else ac.resume();}last=performance.now();});
+toTitle();
+requestAnimationFrame(frame);
+window.__mb={startRush,rush,startRun,play,openHub,get run(){return run},get L(){return L},get mode(){return mode},get s(){return{state,li,bits,movesLeft,sel,solved,auto,shootMode,quality,feverT,streak}},LEVELS,tap,loadLevel,tracer,MIRRORS,camera,view,corners,step(n){for(let i=0;i<n;i++)update(1/60,1/60);renderFrame();}};
