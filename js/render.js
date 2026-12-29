@@ -32,8 +32,14 @@ for(let i=0;i<levelsN;i++)mips.push(new THREE.WebGLRenderTarget(Math.max(2,w>>(i
 trA=new THREE.WebGLRenderTarget(Math.max(2,w>>2),Math.max(2,h>>2),rtOpt);trB=trA.clone();
 }
 function fsPass(mat,target){quad.material=mat;renderer.setRenderTarget(target);renderer.render(quadScene,quadCam);}
+const gfx=GX.attach({renderer,camera,comp:compM,src:'s',uv:'v',ao:.85,aoRadius:.4,aoFar:60,aoColor:0x0a0408});
 function renderFrame(){
-renderer.setRenderTarget(rtScene);renderer.clear();renderer.render(scene,camera);
+let lit=null;for(let i=0;i<TARGETS.length;i++){const t=TARGETS[i];if(t.g.visible&&t.pop>.02&&(!lit||t.pop>lit.pop))lit=t;}
+gfx.flare=0;
+if(lit){gfx.sunColor.copy(COL[lit.need]).lerp(COL[7],.45);gfx.flare=lit.pop*.8*gfx.sun(lit.x,.4,lit.z);}
+gfx.blur=opt.flash?Math.min(.5,flash*.6):0;
+gfx.before(rtScene);
+renderer.setRenderTarget(rtScene);renderer.clear();renderer.render(scene,camera);gfx.after(rtScene);
 if(opt.bloom){
 renderer.autoClear=false;
 let src=rtScene;
