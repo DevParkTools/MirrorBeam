@@ -8,6 +8,7 @@
 <meta property="og:description" content="가스가 끊긴 주방에서 냄비 뚜껑과 햇빛만으로 계란을 부칩니다.">
 <meta name="theme-color" content="#f6c21c">
 <title>가스비 0원 계란프라이</title>
+<script src="js/rotate.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🍳%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/versus.css">
@@ -34,7 +35,7 @@
 <button id="bRush" class="pri big">⏱️ 계란 3개 타임어택</button>
 <button id="bPlay" class="big">요리 시작</button>
 <button id="bVersus" class="big">🍳 1:1 계란 대결</button>
-<div class="row"><button id="bAuto">🤖 자동</button><button id="bReel">🎬 릴스</button><button id="bSet2">⚙️ 설정</button></div>
+<div class="row"><button id="bAuto">🤖 자동</button><button id="bReel">🎬 릴스</button><button id="bSet2">⚙️ 설정</button><button data-rotate>화면 회전</button></div>
 </div></div>
 <div id="slots" class="screen hide"><div class="box panel"><div style="font-size:30px">💾</div><div id="slotList" style="width:100%;display:flex;flex-direction:column;gap:10px"></div><button id="bBack" class="big">←</button></div></div>
 <div id="hub" class="screen hide"><div class="box panel"><div id="rankName" style="font-weight:900;font-size:18px"></div><div class="xp"><i id="xpBar"></i></div><div id="hubInfo" style="font-weight:800"></div><button id="mCont" class="pri big"></button><div class="list"><button id="mCamp">🗺️ 캠페인<small>200 레벨</small></button><button id="mEnd">♾️ 무한<small id="rEnd"></small></button><button id="mTime">⏱️ 타임어택<small id="rTime"></small></button><button id="mDay">📅 오늘의 퍼즐<small id="rDay"></small></button></div><div class="row"><button id="mMis">📜</button><button id="mChest">📦</button><button id="mShop">🛍️ 상점</button></div><div class="row"><button id="mGems">💎 도감</button><button id="mAch">🏆 업적</button><button id="mHome">🏠</button></div></div></div>
@@ -58,6 +59,7 @@
 <button class="tg" data-k="flash"><span>⚡ 번쩍임</span><b></b></button>
 <div class="row"><button id="bShoot">📷 촬영 모드</button><button id="bAuto2">✨ 자동</button></div>
 <div class="row"><button id="bReel2">🎬 릴스</button><button id="bShots">🖼️ 8장 저장</button></div>
+<div class="row"><button data-rotate>🔄 화면 회전</button></div>
 <div style="font-size:12px;opacity:.65;line-height:1.6">촬영 모드: 길게 누르기 / C 키 = 1:1 → 9:16 → 해제</div>
 <button id="bSkip" class="big" style="font-size:16px">⏭️ 이 계란 건너뛰기 ✨100</button>
 <button id="bCloseSet" class="pri big">✓</button>
@@ -88,6 +90,7 @@
 <script defer src="js/rewards.js"></script>
 <script defer src="js/extras.js"></script>
 <script defer src="js/bindings.js"></script>
+<script defer src="js/rotate-button.js"></script>
 <script defer src="js/versus-common.js"></script>
 <script defer src="js/versus.js"></script>
 <script defer src="js/main.js"></script>

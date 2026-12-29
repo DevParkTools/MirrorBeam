@@ -168,3 +168,6 @@ h1 em{font-style:normal;color:#d61f1f;border:4px solid #d61f1f;border-radius:10p
 .gem.g1{border-radius:14px}.gem.g2{clip-path:none;border-radius:50%}
 #settings .box>div{color:var(--b)}
 body.land #title .box{max-width:min(46vw,440px);margin:auto auto auto 0}body.land #title{background:none}body.land #bill{padding:6px 12px}body.land h1{font-size:min(10vmin,52px)}
+html:not(.can-rotate) [data-rotate]{display:none}
+#title [data-rotate]{white-space:nowrap;padding-left:6px;padding-right:6px}
+body.land #title #bRush{font-size:15px;white-space:nowrap;padding-left:4px;padding-right:4px}
