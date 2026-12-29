@@ -19,6 +19,6 @@ function resultStars(n){
 const e=$('stars');e.textContent='';
 for(let i=0;i<3;i++){const s=document.createElement('span');s.textContent=i<n?'★':'☆';s.style.animationDelay=(.12+i*.22)+'s';e.append(s);if(i<n)tone(700+i*220,.18,'triangle',.11,0,ac?ac.currentTime+.15+i*.22:0);}
 }
-press('bUndo',undo);press('bSkip',()=>{show(null);skip();});press('bChal',playChallenge);
+press('bUndo',undo);press('bChal',playChallenge);
 press('bChest',()=>openChestUI('result'));press('mChest',()=>openChestUI('hub'));press('mMis',openMissions);press('mShop',openShop);press('mGems',openGems);
 press('chestBox',openChest);press('chestNext',closeChest);press('giftOk',openHub);press('shopBack',openHub);press('gemBack',openHub);press('misBack',openHub);

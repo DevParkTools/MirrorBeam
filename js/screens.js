@@ -1,6 +1,6 @@
 'use strict';
-const SCREENS=['title','slots','levels','settings','result','share','hub','chapters','achs','intro','chest','gift','shop','gems','missions'];
-const BLOCK=['settings','levels','intro','hub','chest','gift','shop','gems','missions','share'];
+const SCREENS=['title','slots','levels','result','share','hub','chapters','achs','intro','chest','gift','shop','gems','missions'];
+const BLOCK=['levels','intro','hub','chest','gift','shop','gems','missions','share'];
 function show(id){for(const s of SCREENS)$(s).classList.toggle('hide',s!==id);fitSoon();}
 let fitId=0;
 function fitSoon(){if(!fitId)fitId=requestAnimationFrame(fitScreens);}
@@ -21,7 +21,7 @@ const rtimeEl=$('rtime'),rtimeB=rtimeEl.firstChild,rtimeS=rtimeEl.lastChild;
 const sec=n=>(n/10).toFixed(1)+'초';
 function rushTick(dt){
 if(mode!=='rush'){if(rush.shown>=0){rush.shown=-1;rtimeEl.classList.add('hide');}return;}
-const live=state==='play'&&!shootMode&&$('settings').classList.contains('hide');
+const live=state==='play'&&!shootMode&&!DPSettings.isOpen;
 if(live&&!solved)rush.t+=dt;
 rtimeEl.classList.toggle('hide',!live);
 const n=Math.floor(rush.t*10);
@@ -121,15 +121,4 @@ if(d&&i%20===0&&!d.stars[i]){$('inIcon').textContent=CH[c][0];$('inName').textCo
 }
 function openLevels(){if(mode==='rush'){toTitle();return;}if(!data())return;if(mode==='camp')openGrid((li/20)|0);else openHub();}
 function closeLevels(){if(state==='title')openChapters();else show(state==='clear'?'result':null);}
-let prevScreen=null;
-function openSettings(){
-$('bSkip').classList.toggle('hide',!(ud()&&mode==='camp'&&state==='play'));$('bSkip').disabled=!(ud()&&ud().sh>=100);
-prevScreen=state==='title'?'title':state==='clear'?'result':null;
-for(const b of document.querySelectorAll('.tg'))b.lastChild.textContent=opt[b.dataset.k]?'🟢':'⚫';
-show('settings');
-}
-for(const b of document.querySelectorAll('.tg'))b.onclick=()=>{
-const k=b.dataset.k;opt[k]=!opt[k];persist();b.lastChild.textContent=opt[k]?'🟢':'⚫';
-if(k==='blind'&&L)loadData(L,bits);
-if(!opt.flash){flash=0;$('veil').style.opacity=0;}
-};
+function openSettings(){DPSettings.open();}

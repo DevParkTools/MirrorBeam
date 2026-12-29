@@ -49,13 +49,13 @@ placeCamera(dist*(1-zoom*.14),camYaw+(shooting?0:sway),pitch,0);
 if(shakeA>0&&opt.shake){const sk=shakeA*.35;camera.position.x+=rand(-sk,sk);camera.position.y+=rand(-sk,sk)*.5;camera.position.z+=rand(-sk,sk);}
 }
 
-let last=performance.now(),acc=0,cnt=0;
+let last=performance.now();
 function frame(now){
 requestAnimationFrame(frame);
 const real=Math.min(.05,(now-last)/1000);
 const raw=now-last;last=now;
 if(shooting)return;
-let idle=true;for(let i=0;i<BLOCK.length;i++)if(!$(BLOCK[i]).classList.contains('hide'))idle=false;
+let idle=!DPSettings.isOpen;for(let i=0;i<BLOCK.length;i++)if(!$(BLOCK[i]).classList.contains('hide'))idle=false;
 if(mode==='time'&&state==='play'&&!run.over&&idle&&!solved){
 run.time=Math.max(0,run.time-real);
 const sec=Math.ceil(run.time);if(sec!==lastSec){lastSec=sec;updateHud();$('moves').classList.toggle('low',movesLeft<=1);if(sec<=5&&sec>0)tone(880,.08,'square',.08);}
@@ -81,11 +81,5 @@ music();
 rushTick(Math.min(raw,250)/1000);
 update(real,real);
 renderFrame();
-if(!document.hidden&&raw<250){
-acc+=raw;cnt++;
-if(cnt>=90){
-if(acc/cnt>21&&quality<3&&!shootMode){quality++;pLimit=quality>=2?800:PN;pHead=0;layout();}
-acc=0;cnt=0;
-}
-}
+if(!shootMode)GFX.tick(raw/1000);
 }

@@ -64,4 +64,4 @@ if(v<bv){bv=v;best=i;}
 }
 if(best>=0){sel=best;tone(900,.05,'sine',.05);}
 }
-function rotateSel(){if(state==='play'&&!auto&&BLOCK.every(i=>$(i).classList.contains('hide'))){cursor.visible=true;tap(sel);}}
+function rotateSel(){if(state==='play'&&!auto&&!DPSettings.isOpen&&BLOCK.every(i=>$(i).classList.contains('hide'))){cursor.visible=true;tap(sel);}}

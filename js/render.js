@@ -26,7 +26,7 @@ let rtScene=null,mips=[],trA=null,trB=null,quality=0,levelsN=5;
 const rtOpt={type:THREE.HalfFloatType,depthBuffer:false};
 function buildTargets(w,h){
 if(rtScene){rtScene.dispose();trA.dispose();trB.dispose();for(const m of mips)m.dispose();}
-rtScene=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:quality===0?4:0});
+rtScene=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:[4,4,2,0][quality]});
 mips=[];levelsN=quality<2?5:quality<3?4:3;
 for(let i=0;i<levelsN;i++)mips.push(new THREE.WebGLRenderTarget(Math.max(2,w>>(i+1)),Math.max(2,h>>(i+1)),rtOpt));
 trA=new THREE.WebGLRenderTarget(Math.max(2,w>>2),Math.max(2,h>>2),rtOpt);trB=trA.clone();

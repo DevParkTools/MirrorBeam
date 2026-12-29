@@ -57,7 +57,7 @@ const k=Math.min(vw/W,vh/H);
 view.w=W*k;view.h=H*k;view.l=(vw-view.w)/2;view.t=(vh-view.h)/2;
 }else{
 view.w=vw;view.h=vh;view.l=0;view.t=0;W=vw;H=vh;
-pr=Math.min(window.devicePixelRatio||1,[2,1.5,1.2,1][quality]);
+pr=GFX.ratio(W,H);
 }
 st.left=view.l+'px';st.top=view.t+'px';st.width=view.w+'px';st.height=view.h+'px';
 renderer.setPixelRatio(pr);renderer.setSize(W,H,false);

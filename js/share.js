@@ -76,4 +76,3 @@ const files=blobs.map((b,i)=>new File([b],'mirrorbeam_'+(i+1)+'.png',{type:'imag
 if(!(isTouch()&&await shareFiles(files,'')))for(const f of files){download(f,f.name);await new Promise(r=>setTimeout(r,350));}
 shooting=false;
 }
-press('bShots',makeShots);

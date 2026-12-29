@@ -11,5 +11,6 @@ addEventListener('orientationchange',()=>setTimeout(layout,250));
 if(window.visualViewport)visualViewport.addEventListener('resize',layout);
 document.addEventListener('visibilitychange',()=>{if(ac){if(document.hidden)ac.suspend();else ac.resume();}last=performance.now();});
 toTitle();
+GFX.bind(l=>{quality=l;pLimit=l>=2?800:PN;pHead=0;layout();});
 requestAnimationFrame(frame);
 window.__mb={startRush,rush,startRun,play,openHub,get run(){return run},get L(){return L},get mode(){return mode},get s(){return{state,li,bits,movesLeft,sel,solved,auto,shootMode,quality,feverT,streak}},LEVELS,tap,loadLevel,tracer,MIRRORS,camera,view,corners,step(n){for(let i=0;i<n;i++)update(1/60,1/60);renderFrame();}};
